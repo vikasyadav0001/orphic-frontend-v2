@@ -22,12 +22,9 @@ export async function GET(req: NextRequest) {
   const promptParam = url.searchParams.get("prompt");
 
   try {
-    let authorizationUrl = scalekit.getAuthorizationUrl(redirectUri);
-    if (promptParam) {
-      const parsedUrl = new URL(authorizationUrl);
-      parsedUrl.searchParams.set("prompt", promptParam);
-      authorizationUrl = parsedUrl.toString();
-    }
+    const authorizationUrl = scalekit.getAuthorizationUrl(redirectUri, {
+      prompt: promptParam || "login",
+    });
     return NextResponse.redirect(authorizationUrl);
   } catch (error) {
     console.error("Error generating Scalekit Auth URL", error);

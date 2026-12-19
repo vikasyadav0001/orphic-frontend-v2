@@ -78,6 +78,7 @@ import {
   WorkflowIcon,
   FlagIcon,
   AlertTriangleIcon,
+  CpuIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { LexicalComposerInput } from "@assistant-ui/react-lexical";
@@ -134,6 +135,7 @@ const Sidebar: FC<{ collapsed?: boolean }> = ({ collapsed }) => {
           { href: "/chat", label: "New Thread", icon: <span aria-hidden className="grid place-items-center size-4 shrink-0 font-semibold text-base leading-none">+</span> },
           { href: "/workflows", label: "Workflows", icon: <WorkflowIcon className="size-4 shrink-0" /> },
           { href: "/connectors", label: "Connectors", icon: <PlugIcon className="size-4 shrink-0" /> },
+          { href: "/mcp-servers", label: "MCP Servers", icon: <CpuIcon className="size-4 shrink-0" /> },
           { href: "/report", label: "Report", icon: <FlagIcon className="size-4 shrink-0" /> },
         ].map(({ href, label, icon }) => (
           <Link

@@ -22,7 +22,10 @@ export function proxy(request: NextRequest) {
   const scalekitToken = request.cookies.get("scalekit_token")?.value;
   const orphicAuth = request.cookies.get("orphic_auth")?.value;
 
-  const isAuthenticated = Boolean(scalekitToken || orphicAuth);
+  const isAuthenticated = Boolean(
+    (scalekitToken && scalekitToken.trim() !== "" && scalekitToken !== "deleted") ||
+    (orphicAuth && orphicAuth.trim() !== "" && orphicAuth !== "deleted")
+  );
 
   // 3. If unauthenticated, redirect user immediately to Scalekit OAuth Login
   if (!isAuthenticated) {
@@ -33,11 +36,10 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
+export const middleware = proxy;
+
 export const config = {
   matcher: [
-    /*
-     * Apply proxy to all routes except public static files and api/auth
-     */
     "/((?!api/auth|_next/static|_next/image|favicon.ico).*)",
   ],
 };

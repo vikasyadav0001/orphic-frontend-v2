@@ -8,13 +8,23 @@ export const getToken = () => {
 
   for (const cookieName of TOKEN_COOKIE_NAMES) {
     const match = document.cookie.match(new RegExp(`(^| )${cookieName}=([^;]+)`));
-    if (match) return decodeURIComponent(match[2]);
+    if (match && match[2]) {
+      const val = decodeURIComponent(match[2]).trim();
+      if (val && val !== "deleted" && val !== "null" && val !== "undefined" && val !== '""') {
+        return val;
+      }
+    }
   }
 
   try {
     for (const storageKey of TOKEN_STORAGE_KEYS) {
       const stored = window.localStorage.getItem(storageKey);
-      if (stored) return stored;
+      if (stored) {
+        const val = stored.trim();
+        if (val && val !== "deleted" && val !== "null" && val !== "undefined" && val !== '""') {
+          return val;
+        }
+      }
     }
   } catch {
     // Storage can be unavailable in some browser contexts.
@@ -43,13 +53,23 @@ export const persistAuthToken = (token: string) => {
 
 export const clearAuthToken = () => {
   if (typeof document !== "undefined") {
-    document.cookie = "orphic_auth=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0;";
-    document.cookie = "scalekit_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0;";
+    const cookiesToClear = ["scalekit_token", "orphic_auth", "orphic_token", "auth_token", "access_token"];
+    const paths = ["/", "/chat", "/workflows", "/connectors", "/mcp-servers"];
+
+    cookiesToClear.forEach((name) => {
+      paths.forEach((path) => {
+        document.cookie = `${name}=; path=${path}; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0;`;
+        if (window.location.hostname) {
+          document.cookie = `${name}=; path=${path}; domain=${window.location.hostname}; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0;`;
+        }
+      });
+    });
   }
 
   try {
     TOKEN_STORAGE_KEYS.forEach((storageKey) => window.localStorage.removeItem(storageKey));
     window.localStorage.clear();
+    window.sessionStorage.clear();
   } catch {
     // Storage can be unavailable in some browser contexts.
   }
@@ -215,4 +235,38 @@ export const getUserUsage = () => {
     headers: getHeaders(),
   });
 };
+
+// ==========================================
+// MCP CONFIG ENDPOINTS
+// ==========================================
+
+export const getMCPConfig = () => {
+  return fetch(`${API}/mcp-config/`, {
+    headers: getHeaders(),
+  });
+};
+
+export const saveMCPConfig = (servers: Record<string, any>) => {
+  return fetch(`${API}/mcp-config/`, {
+    method: "PUT",
+    headers: { ...getHeaders(), "Content-Type": "application/json" },
+    body: JSON.stringify({ servers }),
+  });
+};
+
+export const deleteMCPConfig = () => {
+  return fetch(`${API}/mcp-config/`, {
+    method: "DELETE",
+    headers: getHeaders(),
+  });
+};
+
+export const testMCPServer = (name: string, url: string, headers: Record<string, string> = {}) => {
+  return fetch(`${API}/mcp-config/test`, {
+    method: "POST",
+    headers: { ...getHeaders(), "Content-Type": "application/json" },
+    body: JSON.stringify({ name, url, headers }),
+  });
+};
+
 
