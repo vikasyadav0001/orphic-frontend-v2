@@ -33,45 +33,25 @@ export default function ReportContent() {
     setIsSubmitting(true);
 
     try {
-      const webhookUrl = process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL || "https://discord.com/api/webhooks/1532003219180617809/HUK24DwFFsMg-eZWG4fo0vbQ4pyx6Us_416zjKwSqv60E4TMAqzS9N7fhMyEQgZY3Ful";
-      const categoryLabel = FEEDBACK_TYPES.find((t) => t.id === feedbackType)?.label || "Feedback";
+      const response = await fetch("/api/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ feedbackType, title, details, email }),
+      });
 
-      const colorMap: Record<FeedbackType, number> = {
-        bug: 15158332,       // Red (#E74C3C)
-        feature: 3447003,    // Blue (#3498DB)
-        improvement: 15844367, // Gold/Amber (#F1C40F)
-        other: 9807270,      // Gray (#95A5A6)
-      };
-
-      const payload = {
-        username: "Orphic Report Bot",
-        embeds: [
-          {
-            title: `📣 New ${categoryLabel}`,
-            description: details.substring(0, 2000),
-            color: colorMap[feedbackType] || 15844367,
-            fields: [
-              { name: "Subject/Title", value: title.trim() || "NA", inline: true },
-              { name: "User Email", value: email.trim() || "Not provided", inline: true },
-            ],
-            footer: { text: "Orphic AI • Feedback System" },
-            timestamp: new Date().toISOString(),
-          },
-        ],
-      };
-
-      if (webhookUrl) {
-        await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
+      if (!response.ok) {
+        setErrorMessage(
+          response.status === 503
+            ? "Feedback reporting is not configured. Please contact an administrator."
+            : "Could not submit feedback. Please try again later."
+        );
+        return;
       }
 
       setIsSubmitted(true);
-    } catch (err: any) {
-      console.error("Failed to submit report to Discord:", err);
-      setIsSubmitted(true);
+    } catch (error) {
+      console.error("Failed to submit feedback:", error);
+      setErrorMessage("Could not submit feedback. Please try again later.");
     } finally {
       setIsSubmitting(false);
     }

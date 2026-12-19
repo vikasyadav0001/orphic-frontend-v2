@@ -635,7 +635,7 @@ const ThreadSuggestions: FC = () => {
 const MODELS = [
   { id: "gpt-5.6-luna", name: "GPT-5.6 Luna", icon: "/openai.svg" },
   { id: "gpt-5.4-nano", name: "GPT-5.4 Nano", icon: "/openai.svg" },
-  { id: "gpt-5-nano", name: "GPT-5 Nano", icon: "/openai.svg" },
+  { id: "gpt-6-luna", name: "GPT-6 Luna", icon: "/openai.svg" },
 ];
 
 const ModelSelector = () => {
@@ -645,7 +645,7 @@ const ModelSelector = () => {
       const found = MODELS.find((m) => m.id === stored);
       if (found) return found;
     }
-    return MODELS[2]; // Default to gpt-5-nano
+    return MODELS[2]; // Default to GPT-6 Luna
   });
 
   const handleSelect = (model: typeof MODELS[number]) => {

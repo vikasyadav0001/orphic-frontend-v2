@@ -3,6 +3,8 @@ import { chatResume, chatStream, createConversation } from "./api";
 
 const NEW_CHAT_FALLBACK_TITLE = "New Conversation";
 const RESUME_AUTH_MESSAGE = "[System: Resume Auth]";
+const DEFAULT_CHAT_MODEL = "gpt-6-luna";
+const CHAT_MODEL_IDS = new Set(["gpt-5.6-luna", "gpt-5.4-nano", DEFAULT_CHAT_MODEL]);
 
 export const orphicAttachmentAdapter: AttachmentAdapter = {
   accept: "*",
@@ -259,7 +261,8 @@ export const createOrphicAdapter = (
       const formData = new FormData();
       formData.append("session_id", activeThreadId);
 
-      const selectedModel = (typeof window !== "undefined" && localStorage.getItem("orphic_selected_model")) || "gpt-5-nano";
+      const storedModel = typeof window !== "undefined" ? localStorage.getItem("orphic_selected_model") : null;
+      const selectedModel = storedModel && CHAT_MODEL_IDS.has(storedModel) ? storedModel : DEFAULT_CHAT_MODEL;
       formData.append("model", selectedModel);
 
       if (attachedFiles.length > 0) {
